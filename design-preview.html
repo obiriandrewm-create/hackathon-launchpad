@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Launchpad Design System — v0.1 Preview</title>
+    <style>
+      /* ============================================================
+         TOKENS — compiled from design-tokens.json (DTCG source of truth)
+         ============================================================ */
+      :root {
+        /* primitives */
+        --ink-950: #0a0e14; --ink-900: #121821; --ink-850: #1a2330;
+        --ink-700: #27313f; --ink-500: #7c8ca1; --ink-300: #a9b6c6; --ink-50: #e9eef5;
+        --paper-0: #ffffff; --paper-50: #f6f8fa; --paper-100: #e8ecf1; --paper-300: #d9e0e8;
+        --paper-500: #a8b3c2; --paper-700: #64748b; --paper-900: #48566a; --paper-950: #0b111a;
+        --lime-300: #d9f99d; --lime-400: #a3e635; --lime-500: #84cc16; --lime-700: #4d7c0f; --lime-900: #365314;
+        --st-pass: #34d399; --st-manual: #7dd3fc; --st-fail: #f87171; --st-stale: #fbbf24; --st-expired: #94a3b8;
+        --st-pass-l: #15803d; --st-manual-l: #0369a1; --st-fail-l: #b91c1c; --st-stale-l: #b45309; --st-expired-l: #64748b;
+
+        /* spacing */
+        --space-0: 0px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+        --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+        /* radius */
+        --radius-xs: 4px; --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px;
+        /* type */
+        --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 36px; --fs-4xl: 48px;
+        --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+        --lh-tight: 1.2; --lh-snug: 1.35; --lh-normal: 1.55;
+        /* motion */
+        --duration-fast: 120ms; --duration-base: 180ms; --duration-slow: 280ms;
+        --easing-standard: cubic-bezier(0.2, 0, 0, 1); --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+        --press-scale: 0.96;
+        /* elevation */
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.28);
+        --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.36);
+        --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.48);
+        --focus-width: 2px; --focus-offset: 2px;
+
+        /* semantic — dark (default) */
+        --canvas: var(--ink-950);
+        --surface: var(--ink-900);
+        --surface-raised: var(--ink-850);
+        --border: var(--ink-700);
+        --border-strong: var(--ink-500);
+        --text-primary: var(--ink-50);
+        --text-secondary: var(--ink-300);
+        --text-muted: var(--ink-500);
+        --accent: var(--lime-400);
+        --accent-hover: var(--lime-500);
+        --accent-active: var(--lime-300);
+        --accent-subtle: var(--lime-900);
+        --text-on-accent: var(--ink-950);
+        --focus-ring: var(--lime-400);
+        --status-pass: var(--st-pass); --status-manual: var(--st-manual); --status-fail: var(--st-fail);
+        --status-stale: var(--st-stale); --status-expired: var(--st-expired);
+        --status-not-checked: var(--ink-500);
+        --code-bg: var(--ink-900); --code-text: var(--ink-300);
+        --callout-info: var(--st-manual); --callout-success: var(--st-pass);
+        --callout-warning: var(--st-stale); --callout-danger: var(--st-fail);
+        --danger: var(--st-fail); --danger-hover: #dc2626;
+        --meter-track: var(--ink-700);
+      }
+      [data-theme="light"] {
+        --canvas: var(--paper-0); --surface: var(--paper-50); --surface-raised: var(--paper-0);
+        --border: var(--paper-300); --border-strong: var(--paper-700);
+        --text-primary: var(--paper-950); --text-secondary: var(--paper-900); --text-muted: var(--paper-700);
+        --accent: var(--lime-700); --accent-hover: var(--lime-900); --accent-active: var(--lime-900);
+        --accent-subtle: var(--lime-300); --text-on-accent: var(--paper-0);
+        --focus-ring: var(--paper-950);
+        --status-pass: var(--st-pass-l); --status-manual: var(--st-manual-l); --status-fail: var(--st-fail-l);
+        --status-stale: var(--st-stale-l); --status-expired: var(--st-expired-l);
+        --status-not-checked: var(--paper-700);
+        --code-bg: var(--paper-50); --code-text: var(--paper-900);
+        --meter-track: var(--paper-300);
+        /* Light mode re-picks every component-level hue independently — these are NOT inherited
+           from the dark palette, because the dark hues fail 4.5:1 on white. */
+        --callout-info: var(--status-manual);
+        --callout-success: var(--status-pass);
+        --callout-warning: var(--status-stale);
+        --callout-danger: var(--status-fail);
+        --danger: var(--status-fail);
+        --danger-hover: #991b1b;
+        --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.06);
+        --shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.10);
+        --shadow-lg: 0 16px 40px -8px rgb(16 24 40 / 0.16);
+      }
+
+      /* ============================================================
+         BASE
+         ============================================================ */
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: var(--font-sans); font-size: var(--fs-md); line-height: var(--lh-normal);
+        color: var(--text-primary); background: var(--canvas);
+        -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+        transition: background-color var(--duration-base) var(--easing-standard),
+                    color var(--duration-base) var(--easing-standard);
+      }
+      :focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-width) var(--focus-ring); outline-offset: var(--focus-offset); }
+      .page { max-width: 1200px; margin: 0 auto; padding: var(--space-9) var(--space-5); }
+      .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); margin-bottom: var(--space-8); flex-wrap: wrap; }
+      .eyebrow { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--space-2); }
+      h1 { font-size: var(--fs-4xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: -0.02em; }
+      h2 { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+      h3 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+      .lede { color: var(--text-secondary); font-size: var(--fs-lg); max-width: 62ch; margin-top: var(--space-3); }
+      .section { margin-bottom: var(--space-9); }
+      .section-head { margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+      .section-num { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+      .section-head h2 { margin-top: var(--space-1); }
+      .spec-note { color: var(--text-secondary); font-size: var(--fs-sm); margin-top: var(--space-2); max-width: 76ch; }
+      .grid { display: grid; gap: var(--space-5); }
+      .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      .row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+      .col { display: flex; flex-direction: column; gap: var(--space-3); }
+      .label { font-size: var(--fs-xs); font-weight: var(--fw-medium); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+      .panel { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5); }
+      .panel.flat { background: var(--surface); }
+
+      /* ============================================================
+           COMPONENT 1 — BUTTON
+           ============================================================ */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+        min-height: 40px; padding: var(--space-2) var(--space-4);
+        font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1;
+        border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
+        text-decoration: none; white-space: nowrap;
+        transition: background-color var(--duration-fast) var(--easing-standard),
+                    border-color var(--duration-fast) var(--easing-standard),
+                    color var(--duration-fast) var(--easing-standard),
+                    transform var(--duration-fast) var(--easing-standard);
+      }
+      .btn:active:not(:disabled) { transform: scale(var(--press-scale)); }
+      .btn-primary { background: var(--accent); color: var(--text-on-accent); }
+      .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+      .btn-primary:active:not(:disabled) { background: var(--accent-active); }
+      .btn-secondary { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border-strong); }
+      .btn-secondary:hover:not(:disabled) { background: var(--surface); }
+      .btn-ghost { background: transparent; color: var(--text-secondary); }
+      .btn-ghost:hover:not(:disabled) { background: var(--surface); color: var(--text-primary); }
+      .btn-danger { background: var(--danger); color: var(--text-on-accent); }
+      .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+      .btn:disabled { background: var(--border); color: var(--text-secondary); border-color: transparent; cursor: not-allowed; opacity: 0.72; }
+      .btn-ghost:disabled { background: transparent; }
+      /* Busy uses a visible spinner + label change, NOT opacity — opacity reduction would push the
+         accent/label pair below 4.5:1 and silently break the contrast contract. */
+      .btn[aria-busy="true"] { pointer-events: none; position: relative; }
+      .btn[aria-busy="true"]::before {
+        content: ""; width: 12px; height: 12px; flex: none;
+        border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+        animation: lp-spin 700ms linear infinite;
+      }
+      @keyframes lp-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .btn[aria-busy="true"]::before { animation: none; border-right-color: currentColor; opacity: 0.7; }
+      }
+
+      /* ============================================================
+           COMPONENT 2 — STATUS BADGE
+           ============================================================ */
+      .status-badge {
+        display: inline-flex; align-items: center; gap: var(--space-1);
+        padding: 3px var(--space-3); border-radius: var(--radius-pill);
+        font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.04em; text-transform: uppercase;
+        background: var(--surface-raised); border: 1px solid currentColor; white-space: nowrap;
+      }
+      .status-badge .glyph { font-size: 11px; line-height: 1; }
+      .sb-pass { color: var(--status-pass); }
+      .sb-manual { color: var(--status-manual); }
+      .sb-fail { color: var(--status-fail); }
+      .sb-stale { color: var(--status-stale); }
+      .sb-expired { color: var(--status-expired); }
+      .sb-not-checked { color: var(--status-not-checked); }
+
+      /* ============================================================
+           COMPONENT 3 — SURFACE / CARD
+           ============================================================ */
+      .card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5); }
+      .card-title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); margin-bottom: var(--space-1); }
+      .card-body { color: var(--text-secondary); font-size: var(--fs-sm); }
+
+      /* ============================================================
+           COMPONENT 4 — CODE BLOCK
+           ============================================================ */
+      .code-block {
+        position: relative; background: var(--code-bg); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4);
+        font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--code-text);
+        overflow-x: auto;
+      }
+      .code-block code { font-family: inherit; }
+      .copy-btn {
+        position: absolute; top: var(--space-2); right: var(--space-2);
+        min-height: 28px; padding: 0 var(--space-2);
+        font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: var(--fw-medium);
+        color: var(--text-secondary); background: var(--surface-raised);
+        border: 1px solid var(--border-strong); border-radius: var(--radius-xs); cursor: pointer;
+        transition: color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard);
+      }
+      .copy-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+
+      /* ============================================================
+           COMPONENT 5 — CALLOUT
+           ============================================================ */
+      .callout {
+        display: flex; gap: var(--space-3); padding: var(--space-4);
+        background: var(--surface-raised); border: 1px solid var(--border);
+        border-left: 3px solid var(--callout-info); border-radius: var(--radius-lg);
+      }
+      .callout-icon { font-size: var(--fs-lg); line-height: 1.4; }
+      .callout-title { font-weight: var(--fw-semibold); font-size: var(--fs-sm); margin-bottom: var(--space-1); }
+      .callout-body { font-size: var(--fs-sm); color: var(--text-secondary); }
+      .callout-info { border-left-color: var(--callout-info); }
+      .callout-info .callout-title { color: var(--callout-info); }
+      .callout-success { border-left-color: var(--callout-success); }
+      .callout-success .callout-title { color: var(--callout-success); }
+      .callout-warning { border-left-color: var(--callout-warning); }
+      .callout-warning .callout-title { color: var(--callout-warning); }
+      .callout-danger { border-left-color: var(--callout-danger); }
+      .callout-danger .callout-title { color: var(--callout-danger); }
+
+      /* ============================================================
+           COMPONENT 6 — METER
+           ============================================================ */
+      .meter-row { display: flex; align-items: center; gap: var(--space-3); }
+      .meter { flex: 1; height: 8px; background: var(--meter-track); border-radius: var(--radius-pill); overflow: hidden; }
+      .meter-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); transition: width var(--duration-slow) var(--easing-standard); }
+      .meter-value { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
+
+      /* ============================================================
+           COMPONENT 7 — FIELD
+           ============================================================ */
+      .field { display: flex; flex-direction: column; gap: var(--space-1); max-width: 380px; }
+      .field label { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+      .field input {
+        min-height: 40px; padding: var(--space-2) var(--space-3);
+        font-family: var(--font-sans); font-size: var(--fs-sm); color: var(--text-primary);
+        background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+        transition: border-color var(--duration-fast) var(--easing-standard);
+      }
+      .field input:hover { border-color: var(--text-muted); }
+      .field input[aria-invalid="true"] { border-color: var(--status-fail); }
+      .field .help { font-size: var(--fs-xs); color: var(--text-muted); }
+      .field .error { font-size: var(--fs-xs); color: var(--status-fail); font-weight: var(--fw-medium); }
+
+      /* ============================================================
+           COMPONENT 8 — TABS
+           ============================================================ */
+      .tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); }
+      .tab {
+        position: relative; min-height: 40px; padding: var(--space-2) var(--space-4);
+        font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: var(--fw-medium);
+        color: var(--text-muted); background: transparent; border: none; cursor: pointer;
+        transition: color var(--duration-fast) var(--easing-standard);
+      }
+      .tab:hover { color: var(--text-secondary); }
+      .tab[aria-selected="true"] { color: var(--text-primary); font-weight: var(--fw-semibold); }
+      .tab[aria-selected="true"]::after {
+        content: ""; position: absolute; left: var(--space-2); right: var(--space-2); bottom: -1px;
+        height: 2px; background: var(--accent); border-radius: var(--radius-pill);
+      }
+      .tabpanel { padding: var(--space-4) 0; color: var(--text-secondary); font-size: var(--fs-sm); }
+
+      /* ============================================================
+           COMPONENT 9 — MODAL
+           ============================================================ */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgb(10 14 20 / 0.72);
+        display: flex; align-items: center; justify-content: center; padding: var(--space-5); z-index: 100;
+      }
+      /* `hidden` must win over the display:flex above — attribute selectors beat class rules on order
+         only if declared after, so keep this adjacent and explicit. */
+      .modal-backdrop[hidden] { display: none; }
+      .modal {
+        width: min(560px, 100%); max-height: 80vh; overflow-y: auto;
+        background: var(--surface-raised); border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+      }
+      .modal-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); }
+      .modal-header h2 { font-size: var(--fs-lg); }
+      .modal-close {
+        width: 32px; height: 32px; display: grid; place-items: center; font-size: 20px; line-height: 1;
+        color: var(--text-secondary); background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer;
+        transition: color var(--duration-fast) var(--easing-standard);
+      }
+      .modal-close:hover { color: var(--text-primary); background: var(--surface); }
+      .modal-body { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+      .modal-footer { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: var(--space-2); }
+      .detail-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3); font-size: var(--fs-sm); }
+      .detail-row dt { color: var(--text-muted); font-weight: var(--fw-medium); }
+      .detail-row dd { color: var(--text-primary); }
+      .detail-row code { font-family: var(--font-mono); font-size: var(--fs-xs); background: var(--code-bg); padding: 2px 5px; border-radius: var(--radius-xs); }
+
+      /* ============================================================
+           COMPONENT 10 — TABLE
+           ============================================================ */
+      .table-region { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+      caption { text-align: left; padding: var(--space-3) var(--space-4); color: var(--text-muted); font-size: var(--fs-xs); border-bottom: 1px solid var(--border); }
+      th, td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { font-weight: var(--fw-semibold); color: var(--text-secondary); background: var(--surface); white-space: nowrap; }
+      th[aria-sort] { color: var(--text-primary); }
+      tbody tr:last-child td { border-bottom: none; }
+      tbody tr:hover { background: var(--surface); }
+      .cell-criterion { font-weight: var(--fw-semibold); color: var(--text-primary); }
+      .cell-claim { color: var(--text-secondary); max-width: 42ch; }
+      .cell-mono { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+
+      /* theme toggle */
+      .theme-toggle {
+        display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px;
+        padding: var(--space-2) var(--space-4); font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: var(--fw-medium);
+        color: var(--text-secondary); background: var(--surface-raised); border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md); cursor: pointer;
+        transition: color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard);
+      }
+      .theme-toggle:hover { color: var(--text-primary); border-color: var(--accent); }
+
+      /* swatches */
+      .swatch { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+      .swatch-chip { height: 56px; }
+      .swatch-meta { padding: var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+      .swatch-name { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-primary); }
+      .swatch-hex { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+      .swatch-ratio { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+      .ratio-pass { color: var(--status-pass); }
+      .ratio-graphic { color: var(--status-manual); }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+        }
+      }
+      @media (max-width: 720px) {
+        .page { padding: var(--space-6) var(--space-4); }
+        h1 { font-size: var(--fs-3xl); }
+        .detail-row { grid-template-columns: 1fr; gap: var(--space-1); }
+        thead { display: none; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        tr { border-bottom: 1px solid var(--border); padding: var(--space-2) 0; }
+        td { border-bottom: none; padding: var(--space-1) var(--space-4); }
+        td::before { content: attr(data-label) " — "; color: var(--text-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Hackathon Launchpad · design-system v0.1</p>
+          <h1>Evidence, rendered honestly.</h1>
+          <p class="lede">
+            Ten components. One action color. A status palette reserved exclusively for machine truth.
+            Every contrast ratio on this page was computed, not eyeballed.
+          </p>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+          <span aria-hidden="true">◐</span> <span id="theme-label">Light mode</span>
+        </button>
+      </header>
+
+      <!-- 0. COLOR -->
+      <section class="section" aria-labelledby="h-color">
+        <div class="section-head">
+          <span class="section-num">00 / FOUNDATION</span>
+          <h2 id="h-color">Color roles</h2>
+        </div>
+        <p class="spec-note">
+          Lime means <em>actionable</em> and nothing else. The five status hues are reserved for evidence
+          state and never used decoratively. Status is always icon + word, so the six states survive
+          greyscale, color-blind vision, and the CLI's <code>--no-color</code> mode.
+        </p>
+        <div class="grid grid-3" style="margin-top: var(--space-5)">
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--canvas);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">canvas</span><span class="swatch-hex">#0A0E14</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--surface-raised);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">surface-raised</span><span class="swatch-hex">#1A2330</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--accent);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">accent</span><span class="swatch-hex">#A3E635</span>
+              <span class="swatch-ratio ratio-pass">12.83:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--status-pass);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">status-pass</span><span class="swatch-hex">#34D399</span>
+              <span class="swatch-ratio ratio-graphic">9.27:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--status-manual);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">status-manual</span><span class="swatch-hex">#7DD3FC</span>
+              <span class="swatch-ratio ratio-graphic">10.69:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--status-fail);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">status-fail</span><span class="swatch-hex">#F87171</span>
+              <span class="swatch-ratio ratio-graphic">6.44:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--status-stale);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">status-stale</span><span class="swatch-hex">#FBBF24</span>
+              <span class="swatch-ratio ratio-graphic">10.68:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--status-expired);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">status-expired</span><span class="swatch-hex">#94A3B8</span>
+              <span class="swatch-ratio ratio-graphic">6.95:1</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background: var(--border-strong);"></div>
+            <div class="swatch-meta">
+              <span class="swatch-name">border-strong</span><span class="swatch-hex">#7C8CA1</span>
+              <span class="swatch-ratio ratio-pass">5.20:1</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. BUTTON -->
+      <section class="section" aria-labelledby="h-button">
+        <div class="section-head">
+          <span class="section-num">01 / COMPONENT</span>
+          <h2 id="h-button">Button</h2>
+        </div>
+        <p class="spec-note">Variants: primary · secondary · ghost · danger. One primary per view.</p>
+        <div class="panel col" style="margin-top: var(--space-5)">
+          <div class="row">
+            <button class="btn btn-primary" type="button">Run verification</button>
+            <button class="btn btn-secondary" type="button">View evidence</button>
+            <button class="btn btn-ghost" type="button">Cancel</button>
+            <button class="btn btn-danger" type="button">Delete repo</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" type="button" disabled>Disabled primary</button>
+            <button class="btn btn-secondary" type="button" disabled>Disabled secondary</button>
+            <button class="btn btn-primary" type="button" aria-busy="true">Verifying…</button>
+          </div>
+          <div class="row" style="margin-top: var(--space-2)">
+            <span class="label">Hover / focus / active are live — tab to see the 2px lime ring</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STATUS BADGE -->
+      <section class="section" aria-labelledby="h-badge">
+        <div class="section-head">
+          <span class="section-num">02 / COMPONENT</span>
+          <h2 id="h-badge">StatusBadge</h2>
+        </div>
+        <p class="spec-note">
+          Six evidence states. Each is icon + word — never color alone. Presentational in v0.1; the row's
+          Details button is the affordance.
+        </p>
+        <div class="panel row" style="margin-top: var(--space-5)">
+          <span class="status-badge sb-pass"><span class="glyph" aria-hidden="true">✓</span> Passed</span>
+          <span class="status-badge sb-manual"><span class="glyph" aria-hidden="true">☺</span> Manually verified</span>
+          <span class="status-badge sb-fail"><span class="glyph" aria-hidden="true">✕</span> Failed</span>
+          <span class="status-badge sb-stale"><span class="glyph" aria-hidden="true">⚠</span> Stale</span>
+          <span class="status-badge sb-expired"><span class="glyph" aria-hidden="true">⧗</span> Expired</span>
+          <span class="status-badge sb-not-checked"><span class="glyph" aria-hidden="true">⏸</span> Not checked</span>
+        </div>
+      </section>
+
+      <!-- 3. CARD -->
+      <section class="section" aria-labelledby="h-card">
+        <div class="section-head">
+          <span class="section-num">03 / COMPONENT</span>
+          <h2 id="h-card">Surface / Card</h2>
+        </div>
+        <p class="spec-note">No shadow on a static card. Shadows are reserved for genuinely floating layers.</p>
+        <div class="grid grid-2" style="margin-top: var(--space-5)">
+          <div class="card">
+            <h3 class="card-title">Readiness</h3>
+            <p class="card-body">12 of 18 checks verified against commit <code style="font-family: var(--font-mono);">a1b2c3d</code>.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Criteria map</h3>
+            <p class="card-body">Six criteria mapped to four judging dimensions, each linked to its verifier.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CODE BLOCK -->
+      <section class="section" aria-labelledby="h-code">
+        <div class="section-head">
+          <span class="section-num">04 / COMPONENT</span>
+          <h2 id="h-code">CodeBlock</h2>
+        </div>
+        <p class="spec-note">Mono is 14px, locked. It renders the machine truth: SHAs, hashes, commands.</p>
+        <div style="margin-top: var(--space-5)">
+          <div class="code-block" role="region" aria-label="Verification command" tabindex="0">
+            <button class="copy-btn" type="button" id="copy-btn">Copy</button>
+            <code>launchpad verify --commit a1b2c3d --json .launchpad/evidence-manifest.json</code>
+            <span role="status" id="copy-status" style="position:absolute;bottom:8px;right:12px;font-family:var(--font-sans);font-size:11px;color:var(--status-pass);"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CALLOUT -->
+      <section class="section" aria-labelledby="h-callout">
+        <div class="section-head">
+          <span class="section-num">05 / COMPONENT</span>
+          <h2 id="h-callout">Callout</h2>
+        </div>
+        <p class="spec-note">Every variant pairs a hue with an icon and a heading — color never stands alone.</p>
+        <div class="grid grid-2" style="margin-top: var(--space-5)">
+          <div class="callout callout-info" role="note">
+            <span class="callout-icon" aria-hidden="true">ℹ</span>
+            <div><p class="callout-title">Sample data</p><p class="callout-body">This evidence is illustrative, not produced by a real verifier run.</p></div>
+          </div>
+          <div class="callout callout-success" role="note">
+            <span class="callout-icon" aria-hidden="true">✓</span>
+            <div><p class="callout-title">All checks passing</p><p class="callout-body">18 of 18 criteria verified on the current commit.</p></div>
+          </div>
+          <div class="callout callout-warning" role="note">
+            <span class="callout-icon" aria-hidden="true">⚠</span>
+            <div><p class="callout-title">Evidence is stale</p><p class="callout-body">The commit changed since this was verified. Rerun to refresh.</p></div>
+          </div>
+          <div class="callout callout-danger" role="note">
+            <span class="callout-icon" aria-hidden="true">✕</span>
+            <div><p class="callout-title">Verification failed</p><p class="callout-body">The audit check found a high-severity issue in the dependency tree.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. METER -->
+      <section class="section" aria-labelledby="h-meter">
+        <div class="section-head">
+          <span class="section-num">06 / COMPONENT</span>
+          <h2 id="h-meter">Meter</h2>
+        </div>
+        <p class="spec-note">The bar is never the only representation of a percentage — the number is always visible.</p>
+        <div class="panel" style="margin-top: var(--space-5)">
+          <div class="meter-row">
+            <div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="18" aria-valuetext="12 of 18 checks verified" aria-label="Verification readiness">
+              <div class="meter-fill" style="width: 66.6%;"></div>
+            </div>
+            <span class="meter-value">12 / 18 verified</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FIELD -->
+      <section class="section" aria-labelledby="h-field">
+        <div class="section-head">
+          <span class="section-num">07 / COMPONENT</span>
+          <h2 id="h-field">Field</h2>
+        </div>
+        <p class="spec-note">Label always visible. Error names the fix, and the input keeps its value on failure.</p>
+        <div class="grid grid-2" style="margin-top: var(--space-5)">
+          <div class="field">
+            <label for="repo-name">Repository name</label>
+            <input id="repo-name" type="text" value="hackathon-launchpad" aria-describedby="repo-help" />
+            <span class="help" id="repo-help">Letters, numbers, and dashes only.</span>
+          </div>
+          <div class="field">
+            <label for="repo-bad">Repository name</label>
+            <input id="repo-bad" type="text" value="hackathon launchpad!" aria-invalid="true" aria-describedby="repo-bad-error" />
+            <span class="error" id="repo-bad-error" role="alert">Remove the space and exclamation mark — letters, numbers, and dashes only.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. TABS -->
+      <section class="section" aria-labelledby="h-tabs">
+        <div class="section-head">
+          <span class="section-num">08 / COMPONENT</span>
+          <h2 id="h-tabs">Tabs</h2>
+        </div>
+        <p class="spec-note">Roving tabindex, arrow-key navigation, and a visible non-color cue on the active tab.</p>
+        <div style="margin-top: var(--space-5)">
+          <div class="tabs" role="tablist" aria-label="Evidence views" id="tabs">
+            <button class="tab" role="tab" id="tab-readiness" aria-selected="true" aria-controls="panel-readiness" tabindex="0">Readiness</button>
+            <button class="tab" role="tab" id="tab-criteria" aria-selected="false" aria-controls="panel-criteria" tabindex="-1">Criteria Map</button>
+            <button class="tab" role="tab" id="tab-judge" aria-selected="false" aria-controls="panel-judge" tabindex="-1">Judge View</button>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-readiness" aria-labelledby="tab-readiness" tabindex="0">
+            <strong style="color: var(--text-primary);">Readiness</strong> — the next blocking action, surfaced first.
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-criteria" aria-labelledby="tab-criteria" tabindex="0" hidden>
+            <strong style="color: var(--text-primary);">Criteria Map</strong> — every judging criterion mapped to its verifier.
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-judge" aria-labelledby="tab-judge" tabindex="0" hidden>
+            <strong style="color: var(--text-primary);">Judge View</strong> — only current machine-verified Passed evidence.
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. MODAL -->
+      <section class="section" aria-labelledby="h-modal">
+        <div class="section-head">
+          <span class="section-num">09 / COMPONENT</span>
+          <h2 id="h-modal">Modal</h2>
+        </div>
+        <p class="spec-note">
+          Focus moves in, is trapped, Escape closes, and focus <em>returns to the trigger</em> on close.
+        </p>
+        <div style="margin-top: var(--space-5)">
+          <button class="btn btn-secondary" type="button" id="open-modal">Open evidence details</button>
+        </div>
+      </section>
+
+      <!-- 10. TABLE -->
+      <section class="section" aria-labelledby="h-table">
+        <div class="section-head">
+          <span class="section-num">10 / COMPONENT</span>
+          <h2 id="h-table">Table</h2>
+        </div>
+        <p class="spec-note">
+          <code><caption></code>, <code>scope</code> on every header. Below 720px it becomes stacked
+          cards that preserve the same column order.
+        </p>
+        <div class="table-region" role="region" aria-label="Evidence criteria" style="margin-top: var(--space-5)">
+          <table>
+            <caption>Evidence manifest — 3 of 18 criteria shown</caption>
+            <thead>
+              <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col">Claim</th>
+                <th scope="col">Status</th>
+                <th scope="col">Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Criterion" class="cell-criterion">Type safety</td>
+                <td data-label="Claim" class="cell-claim">Strict TypeScript, zero <code style="font-family:var(--font-mono);">any</code>.</td>
+                <td data-label="Status"><span class="status-badge sb-pass"><span class="glyph" aria-hidden="true">✓</span> Passed</span></td>
+                <td data-label="Type" class="cell-mono">observed</td>
+              </tr>
+              <tr>
+                <td data-label="Criterion" class="cell-criterion">Accessibility</td>
+                <td data-label="Claim" class="cell-claim">Demo page passes WCAG 2.1 AA with axe-core.</td>
+                <td data-label="Status"><span class="status-badge sb-stale"><span class="glyph" aria-hidden="true">⚠</span> Stale</span></td>
+                <td data-label="Type" class="cell-mono">observed</td>
+              </tr>
+              <tr>
+                <td data-label="Criterion" class="cell-criterion">Repo visibility</td>
+                <td data-label="Claim" class="cell-claim">Visibility was explicitly chosen by the operator.</td>
+                <td data-label="Status"><span class="status-badge sb-not-checked"><span class="glyph" aria-hidden="true">⏸</span> Not checked</span></td>
+                <td data-label="Type" class="cell-mono">manual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer style="border-top: 1px solid var(--border); padding-top: var(--space-5); color: var(--text-muted); font-size: var(--fs-sm);">
+        design-system v0.1 · @aphrodite · tokens compiled from <code style="font-family:var(--font-mono);">design-tokens.json</code>
+      </footer>
+    </main>
+
+    <!-- Modal markup -->
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal">
+        <div class="modal-header">
+          <h2 id="modal-title">Evidence details: Accessibility</h2>
+          <button class="modal-close" type="button" id="modal-close" aria-label="Close details">×</button>
+        </div>
+        <div class="modal-body">
+          <dl style="display:contents;">
+            <div class="detail-row"><dt>Status</dt><dd><span class="status-badge sb-stale"><span class="glyph" aria-hidden="true">⚠</span> Stale</span></dd></div>
+            <div class="detail-row"><dt>Claim</dt><dd>Demo page passes WCAG 2.1 AA with axe-core.</dd></div>
+            <div class="detail-row"><dt>Evidence type</dt><dd>observed</dd></div>
+            <div class="detail-row"><dt>Artifact</dt><dd><code>.launchpad/evidence/axe.json</code></dd></div>
+            <div class="detail-row"><dt>Command</dt><dd><code>npm run test:a11y</code></dd></div>
+            <div class="detail-row"><dt>Tool version</dt><dd>axe-core 4.9.1</dd></div>
+            <div class="detail-row"><dt>Commit</dt><dd><code>a1b2c3d</code></dd></div>
+            <div class="detail-row"><dt>Artifact hash</dt><dd><code>9f2c1e8</code></dd></div>
+          </dl>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" id="modal-close-2">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Theme toggle
+      const root = document.documentElement;
+      const toggle = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      toggle.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        themeLabel.textContent = next === "dark" ? "Light mode" : "Dark mode";
+      });
+
+      // Tabs — roving tabindex + arrow keys
+      const tablist = document.getElementById("tabs");
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      function selectTab(tab) {
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        });
+        tab.focus();
+      }
+      tablist.addEventListener("click", (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        if (tab) selectTab(tab);
+      });
+      tablist.addEventListener("keydown", (e) => {
+        const i = tabs.indexOf(document.activeElement);
+        if (i === -1) return;
+        let n = null;
+        if (e.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+        else if (e.key === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") n = tabs[0];
+        else if (e.key === "End") n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); selectTab(n); }
+      });
+
+      // Copy button — announces via role=status
+      const copyBtn = document.getElementById("copy-btn");
+      const copyStatus = document.getElementById("copy-status");
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText("launchpad verify --commit a1b2c3d --json .launchpad/evidence-manifest.json"); } catch (_) {}
+        copyStatus.textContent = "Copied";
+        setTimeout(() => (copyStatus.textContent = ""), 2000);
+      });
+
+      // Modal — focus trap, Escape, focus restore
+      const backdrop = document.getElementById("modal-backdrop");
+      const modal = document.getElementById("modal");
+      const openBtn = document.getElementById("open-modal");
+      let lastFocus = null;
+      function openModal() {
+        lastFocus = document.activeElement;
+        backdrop.hidden = false;
+        modal.querySelector(".modal-close").focus();
+        document.addEventListener("keydown", onModalKeydown);
+      }
+      function closeModal() {
+        backdrop.hidden = true;
+        document.removeEventListener("keydown", onModalKeydown);
+        if (lastFocus) lastFocus.focus();
+      }
+      function onModalKeydown(e) {
+        if (e.key === "Escape") { closeModal(); return; }
+        if (e.key !== "Tab") return;
+        const f = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      openBtn.addEventListener("click", openModal);
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      document.getElementById("modal-close-2").addEventListener("click", closeModal);
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+    </script>
+  </body>
+</html>
