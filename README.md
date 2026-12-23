@@ -56,8 +56,14 @@ npm run build   # tsc
 ### Test
 
 ```bash
-npm test          # vitest run
-npm run test:cli  # vitest run tests/cli
+npm test   # vitest run — currently fails with "No test files found": the
+           # harness is wired up but no test files have been written yet
+```
+
+Typechecking is the check that actually passes today:
+
+```bash
+npx tsc --noEmit
 ```
 
 Node 18+ is required. The package manager used is pnpm (see package.json).
